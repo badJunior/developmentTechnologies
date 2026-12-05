@@ -21,6 +21,9 @@ export const options = {
 const today = new Date().toISOString().slice(0, 10);
 
 export default function () {
-  const res = http.get(`${__ENV.BASE_URL}/health`);
-  check(res, { 'status is 200': (r) => r.status === 200 });
+  const res = http.get(`${__ENV.BASE_URL}/v1/seats?date=${today}`);
+  check(res, {
+    'status is 200': (r) => r.status === 200,
+    'seats are listed': (r) => JSON.parse(r.body).items.length > 0,
+  });
 }

@@ -6,7 +6,7 @@ export default mergeConfig(
   defineConfig({
     test: {
       environment: 'jsdom',
-      include: ['tests/unit/**/*.test.js'],
+      include: ['tests/unit/**/*.test.js', 'tests/contract/**/*.test.js'],
     },
   }),
 );

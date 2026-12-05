@@ -1,8 +1,9 @@
 import { request } from './client.js';
 
-export function fetchSeats(date) {
-  return request(`/v1/seats?date=${encodeURIComponent(date)}`, {
+export async function fetchSeats(date) {
+  const response = await request(`/v1/seats?date=${encodeURIComponent(date)}`, {
     auth: false,
     schema: 'SeatListResponse',
   });
+  return response.items;
 }

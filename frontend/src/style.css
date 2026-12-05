@@ -37,3 +37,43 @@ button:disabled {
   background-color: #bdc3c7;
   cursor: not-allowed;
 }
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 24px;
+  background: #fff;
+  border-bottom: 1px solid #e3e9ef;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.app-brand {
+  font-weight: 700;
+  color: #2c3e50;
+}
+
+.app-account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.app-user {
+  color: #47617a;
+  font-size: 0.95rem;
+}
+
+.logout-btn {
+  background: #eef3f7;
+  color: #47617a;
+  padding: 8px 14px;
+  font-size: 0.9rem;
+}
+
+.logout-btn:hover {
+  background: #dde7ef;
+}

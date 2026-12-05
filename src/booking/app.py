@@ -1,7 +1,7 @@
 import structlog
 from fastapi import FastAPI
 from starlette.middleware.base import BaseHTTPMiddleware
-from booking.api import system, bookings, ready
+from booking.api import system, auth, bookings, ready
 from booking.api.middleware import request_context
 from booking.api.errors import register_error_handlers
 from booking.config import Settings, get_settings
@@ -17,6 +17,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     register_error_handlers(app)
 
     app.include_router(system.router)
+    app.include_router(auth.router)
     app.include_router(bookings.router)
     app.include_router(ready.router) # <-- Добавлен роутер готовности
 

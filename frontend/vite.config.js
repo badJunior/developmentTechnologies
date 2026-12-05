@@ -4,7 +4,7 @@ import vue from '@vitejs/plugin-vue';
 
 const apiProxy = {
   '/api': {
-    target: process.env.API_PROXY_TARGET ?? 'http://localhost:8080',
+    target: process.env.API_PROXY_TARGET ?? 'http://127.0.0.1:8080',
     changeOrigin: true,
     rewrite: (path) => path.replace(/^\/api/, ''),
   },

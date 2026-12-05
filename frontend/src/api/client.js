@@ -4,11 +4,18 @@ import { validateResponse } from './validate.js';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '/api';
 
-export async function request(path, { method = 'GET', body, schema, auth = true, retried = false } = {}) {
+export async function request(
+  path,
+  { method = 'GET', body, schema, auth = true, retried = false } = {},
+) {
   const authStore = useAuthStore();
   const headers = { Accept: 'application/json' };
   if (body) headers['Content-Type'] = 'application/json';
-  if (auth) headers.Authorization = `Bearer ${await authStore.accessToken()}`;
+  if (auth) {
+    const token = await authStore.accessToken();
+    if (!token) throw new ApiError(401, { detail: 'Требуется авторизация' });
+    headers.Authorization = `Bearer ${token}`;
+  }
 
   const response = await fetch(`${BASE_URL}${path}`, {
     method,
@@ -17,15 +24,20 @@ export async function request(path, { method = 'GET', body, schema, auth = true,
   });
 
   if (response.status === 401 && auth && !retried) {
-    await authStore.refresh();
+    try {
+      await authStore.refresh();
+    } catch {
+      authStore.logout();
+      throw new ApiError(401, { detail: 'Сессия истекла, войдите снова' });
+    }
     return request(path, { method, body, schema, auth, retried: true });
   }
 
+  const payload = await response.json().catch(() => null);
+
   if (!response.ok) {
-    const problem = await response.json().catch(() => ({}));
-    throw new ApiError(response.status, problem);
+    throw new ApiError(response.status, payload ?? {});
   }
 
-  const payload = await response.json();
   return schema ? validateResponse(schema, payload) : payload;
 }

@@ -1,16 +1,16 @@
 flowchart TB
-    visitor["Сотрудник<br/><i>человек</i><br/>Ищет и бронирует"]
+    visitor["Сотрудник<br/><i>человек</i><br/>Ищет и бронирует место"]
     admin["Администратор<br/><i>человек</i><br/>Смотрит загрузку"]
 
     subgraph boundary["Система бронирования"]
-        system["Сервис бронирования<br/><i>программная система</i><br/>Учёт комнат и броней"]
+        system["Сервис бронирования<br/><i>программная система</i><br/>Учёт мест, броней и событий"]
     end
 
-    mail["Почтовый сервер<br/><i>внешняя</i>"]
+    mail["Почтовый сервер<br/><i>внешняя система</i><br/>SMTP"]
 
     visitor -->|"бронирует<br/>HTTPS"| system
     admin -->|"управляет<br/>HTTPS"| system
-    system -->|"шлёт подтверждение<br/>SMTP"| mail
+    system -->|"подтверждения<br/>SMTP"| mail
 
     classDef actor fill:#E8EEF7,stroke:#4A7DB5
     classDef sys fill:#FBF0EC,stroke:#E2603A

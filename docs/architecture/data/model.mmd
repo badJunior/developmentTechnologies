@@ -1,22 +1,33 @@
 erDiagram
-    USERS {
+    VISITORS {
         uuid id PK
         text email UK
+        text display_name
         text role
+        timestamptz created_at
     }
-    ROOMS {
+    SEATS {
         uuid id PK
         text code UK
-        text equipment
+        text kind
         int capacity
+        time opens_at
+        time closes_at
+        int max_minutes
+        boolean is_active
+        timestamptz created_at
     }
     BOOKINGS {
         uuid id PK
-        uuid room_id FK
+        uuid seat_id FK
         uuid user_id FK
         timestamptz starts_at
         timestamptz ends_at
         text status
+        text cancel_reason
+        uuid cancelled_by FK
+        timestamptz created_at
+        timestamptz cancelled_at
     }
-    USERS ||--o{ BOOKINGS : "создаёт"
-    ROOMS ||--o{ BOOKINGS : "занимается"
+    VISITORS ||--o{ BOOKINGS : "создаёт"
+    SEATS ||--o{ BOOKINGS : "занимается"

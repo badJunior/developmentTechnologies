@@ -1,10 +1,29 @@
 flowchart TB
-    visitor["Сотрудник"]
-    subgraph boundary["Система"]
-        web["Клиент<br/><i>Vue 3.5</i><br/>ЛР 8"]
-        api["API<br/><i>Python 3.13, FastAPI</i><br/>Логика броней"]
-        db[("БД<br/><i>PostgreSQL 17</i><br/>Комнаты, брони<br/>ЛР 4А")]
+    visitor["Сотрудник<br/><i>человек</i>"]
+    admin["Администратор<br/><i>человек</i>"]
+
+    subgraph boundary["Система бронирования"]
+        web["Клиент<br/><i>Vue 3.5 + Vite</i><br/>SPA, Pinia, Vue Router"]
+        api["API<br/><i>Python 3.13, FastAPI</i><br/>Брони, auth, места"]
+        worker["Worker<br/><i>Python</i><br/>Обработка событий"]
+        db[("PostgreSQL 17<br/>visitors, seats, bookings")]
+        broker[("RabbitMQ 4<br/>exchange booking.events")]
+        cache[("Valkey 8<br/>кеш")]
+        mail["Mailpit / SMTP<br/><i>внешний для dev</i>"]
     end
+
     visitor -->|"HTTPS"| web
-    web -->|"JSON"| api
+    admin -->|"HTTPS"| web
+    web -->|"JSON /api"| api
     api -->|"SQL"| db
+    api -->|"публикует booking.created<br/>AMQP"| broker
+    broker -->|"доставляет booking.*<br/>AMQP"| worker
+    api -.->|"кеш (задел)<br/>Redis"| cache
+    worker -.->|"уведомления<br/>SMTP (план)"| mail
+
+    classDef actor fill:#E8EEF7,stroke:#4A7DB5
+    classDef container fill:#FBF0EC,stroke:#E2603A
+    classDef store fill:#F1F3F6,stroke:#5B6472
+    class visitor,admin actor
+    class web,api,worker container
+    class db,broker,cache,mail store

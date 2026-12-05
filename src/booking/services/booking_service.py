@@ -38,8 +38,14 @@ class BookingService:
         self._policy_for = policy_for
         self._events = events
 
-    async def create(self, request: BookingRequest) -> Booking:
-        kind = SeatKind.MEETING_ROOM if str(request.seat_id).startswith("room") else SeatKind.DESK
+    async def create(
+        self,
+        request: BookingRequest,
+        seat_kind: SeatKind | None = None,
+    ) -> Booking:
+        kind = seat_kind or (
+            SeatKind.MEETING_ROOM if str(request.seat_id).startswith("room") else SeatKind.DESK
+        )
         policy = self._policy_for(kind)
         now = self._clock.now()
 

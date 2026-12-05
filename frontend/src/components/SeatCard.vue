@@ -1,26 +1,61 @@
 <script setup>
-defineProps({
+import { computed } from 'vue';
+import { formatInterval } from '@/utils/time.js';
+
+const props = defineProps({
   seat: { type: Object, required: true },
 });
 defineEmits(['book']);
+
+const status = computed(() => {
+  if (!props.seat.busy_intervals?.length) return 'free';
+  return props.seat.is_fully_booked ? 'busy' : 'partial';
+});
+
+const busyIntervals = computed(() =>
+  [...(props.seat.busy_intervals ?? [])].sort(
+    (left, right) => new Date(left.starts_at) - new Date(right.starts_at),
+  ),
+);
+
+const statusLabel = computed(
+  () =>
+    ({
+      free: 'Свободно',
+      partial: 'Частично занято',
+      busy: 'Занято',
+    })[status.value],
+);
 </script>
 
 <template>
-  <div class="seat-card" :class="{ 'is-busy': !seat.is_available }">
+  <div
+    class="seat-card"
+    :class="{ 'is-busy': seat.is_fully_booked, 'is-partial': status === 'partial' }"
+  >
     <div class="seat-header">
       <h3>{{ seat.code }}</h3>
-      <span v-if="seat.is_available" class="badge free">Свободно</span>
-      <span v-else class="badge busy">Занято</span>
+      <span class="badge" :class="status">{{ statusLabel }}</span>
     </div>
-    
+
     <div class="seat-details">
       <p>Тип: <strong>{{ seat.kind === 'desk' ? 'Стол' : 'Переговорная' }}</strong></p>
       <p>Вместимость: <strong>{{ seat.capacity }} чел.</strong></p>
     </div>
 
-    <button 
-      v-if="seat.is_available" 
+    <div v-if="busyIntervals.length" class="busy-details">
+      <p class="busy-label">Занятые интервалы:</p>
+      <ul class="busy-slots">
+        <li v-for="(interval, index) in busyIntervals" :key="index">
+          {{ formatInterval(interval) }}
+        </li>
+      </ul>
+    </div>
+
+    <button
+      v-if="seat.is_available"
       class="book-btn"
+      type="button"
       @click="$emit('book', seat)"
     >
       Забронировать
@@ -37,7 +72,7 @@ defineEmits(['book']);
   border: 1px solid #e0e0e0;
   display: inline-block;
   vertical-align: top;
-  width: 220px;
+  width: 240px;
   margin: 10px;
   transition: transform 0.2s, box-shadow 0.2s;
 }
@@ -48,8 +83,12 @@ defineEmits(['book']);
 }
 
 .seat-card.is-busy {
-  opacity: 0.7;
+  opacity: 0.85;
   background: #fafafa;
+}
+
+.seat-card.is-partial {
+  border-color: #f0d9b5;
 }
 
 .seat-header {
@@ -67,15 +106,21 @@ defineEmits(['book']);
 }
 
 .badge {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   padding: 4px 8px;
   border-radius: 4px;
   font-weight: bold;
+  white-space: nowrap;
 }
 
 .badge.free {
   background-color: #e8f8f5;
   color: #27ae60;
+}
+
+.badge.partial {
+  background-color: #fef5e7;
+  color: #b9770e;
 }
 
 .badge.busy {
@@ -87,6 +132,25 @@ defineEmits(['book']);
   margin: 8px 0;
   color: #555;
   font-size: 0.95rem;
+}
+
+.busy-details {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed #e0e0e0;
+}
+
+.busy-label {
+  margin: 0 0 6px;
+  color: #95a5a6;
+  font-size: 0.85rem;
+}
+
+.busy-slots {
+  margin: 0;
+  padding-left: 18px;
+  color: #e74c3c;
+  font-size: 0.9rem;
 }
 
 .book-btn {
